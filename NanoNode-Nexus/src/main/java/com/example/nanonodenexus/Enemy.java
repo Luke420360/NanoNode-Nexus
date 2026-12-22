@@ -25,7 +25,7 @@ public class Enemy extends Entity {
         return speed;
     }
 
-    private double speed = 150;
+    private double speed = 260;
     private ArrayList<Point2D> destination;
     private LocalTimer timer = newLocalTimer();
     private Duration interval = Duration.seconds(2);
@@ -34,6 +34,9 @@ public class Enemy extends Entity {
         this.setDamage(damage);
         this.speed = speed;
         this.setHp(hp);
+        HealthIntComponent health = this.getGameEntity().getComponent(HealthIntComponent.class);
+        health.setMaxValue(hp);
+        health.setValue(hp);
     }
 
     protected Enemy(EnemyData data) {
@@ -92,44 +95,40 @@ public class Enemy extends Entity {
         if (!this.isActive) return;
         super.onUpdate(tpf);
         if (this.destination.isEmpty()) return;
-        // Get the position component of the enemy and player
-        Point2D myPos = this.getGameEntity().getPosition();
 
+        // Distance the enemy may cover in this frame
+        double remaining = tpf * speed;
+        while (!this.destination.isEmpty()) {
+            Point2D myPos = this.getGameEntity().getPosition();
+            Point2D dest = this.destination.getFirst();
+            double distance = myPos.distance(dest);
 
-        // Calculate the direction vector from the enemy to the player
-        Point2D direction = new Point2D(this.destination.getFirst().getX() - myPos.getX(), this.destination.getFirst().getY() - myPos.getY()).normalize();
-        if (
-                myPos.getX() - 5 < this.destination.getFirst().getX() &&
-                myPos.getY() - 5 < this.destination.getFirst().getY() &&
-                myPos.getX() + 5 > this.destination.getFirst().getX() &&
-                myPos.getY() + 5 > this.destination.getFirst().getY()
-        ) {
-            Game game = FXGL.geto("gameInstance");
-            if (this.destination.size() > 1) {
-                Point2D nextDest = this.destination.get(1);
-                com.almasb.fxgl.entity.Entity tower = game.getEntity((int)nextDest.getX(), (int)nextDest.getY(), EntityType.TOWER);
-                com.almasb.fxgl.entity.Entity player = game.getEntity((int)nextDest.getX(), (int)nextDest.getY(), EntityType.PLAYER);
-                if (!Objects.isNull(tower)) {
-                    if (timer.elapsed(interval)) {
-                        tower.getComponent(HealthIntComponent.class).damage(this.damage);
-                        timer.capture();
-                    }
-                    return;
-                }
-                else if (!Objects.isNull(player)) {
-                    if (timer.elapsed(interval)) {
-                        player.getComponent(HealthIntComponent.class).damage(this.damage);
-                        timer.capture();
-                    }
-                    return;
-                }
+            if (distance > remaining) {
+                // Move the enemy towards the next cell
+                Point2D direction = dest.subtract(myPos).normalize();
+                this.getGameEntity().translate(direction.multiply(remaining));
+                return;
             }
-            this.destination.removeFirst();
-            return;
-        }
 
-        // Move the enemy towards the player
-        this.getGameEntity().translate(direction.multiply(tpf * speed)); // speed is the movement speed of the enemy
+            // Cell reached: attack whatever blocks the next one, otherwise keep walking
+            this.getGameEntity().setPosition(dest);
+            remaining -= distance;
+            if (this.destination.size() > 1 && attackBlocker(this.destination.get(1))) return;
+            this.destination.removeFirst();
+        }
+    }
+
+    private boolean attackBlocker(Point2D cell) {
+        Game game = FXGL.geto("gameInstance");
+        com.almasb.fxgl.entity.Entity blocker = game.getEntity((int) cell.getX(), (int) cell.getY(), EntityType.TOWER);
+        if (blocker == null) blocker = game.getEntity((int) cell.getX(), (int) cell.getY(), EntityType.PLAYER);
+        if (blocker == null) return false;
+
+        if (timer.elapsed(interval)) {
+            blocker.getComponent(HealthIntComponent.class).damage(this.damage);
+            timer.capture();
+        }
+        return true;
     }
 
 }

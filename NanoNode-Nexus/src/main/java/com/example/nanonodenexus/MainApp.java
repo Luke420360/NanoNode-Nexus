@@ -62,21 +62,6 @@ public class MainApp extends GameApplication {
     @Override
     protected  void onUpdate(double tpf) {
         super.onUpdate(tpf);
-        List<Entity> entities = game.getAllEntity();
-        for (Entity en : entities) {
-            if(en instanceof Enemy) {
-                ((Enemy) en).onUpdate(tpf);
-            }
-            else if (en instanceof DefenseTowerSimple) {
-                ((DefenseTowerSimple) en).onUpdate(tpf);
-            }
-            else if (en instanceof Player) {
-                ((Player) en).onUpdate(tpf);
-            }
-            else if (en instanceof EnemyBase) {
-                ((EnemyBase) en).onUpdate(tpf);
-            }
-        }
         if (infoTimer > 0) infoTimer -= tpf;
         if (infoTimer <= 0) info.setText("");
     }
@@ -329,6 +314,10 @@ public class MainApp extends GameApplication {
 
     public void setLevelCountLabel(String levelCountLabel) {
         this.levelCountLabel.setText(levelCountLabel);
+    }
+
+    public void setPlayer(com.almasb.fxgl.entity.Entity player) {
+        this.player = player;
     }
 
     public void removePlayer() {

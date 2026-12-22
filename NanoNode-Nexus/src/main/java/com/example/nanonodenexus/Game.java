@@ -28,7 +28,7 @@ public class Game {
         int level = geti("level");
         enemy.setModifier(
                 enemy.getDamage() + level * 5,
-                enemy.getSpeed() + level * 25,
+                enemy.getSpeed() + level * 45,
                 enemy.getHp() + level * 25
         );
         return enemy;
@@ -59,6 +59,9 @@ public class Game {
                 (random.nextInt(10) + 10) * 48
         ));
 
+        // Alten Pfad verwerfen, damit er ab der neuen Basis neu berechnet wird
+        FXGL.set("path", new ArrayList<>());
+
         PlayerData playerData = FXGL.geto("playerData");
         EnemyBaseData enemyBaseData = FXGL.geto("enemyBaseData");
         spawn(
@@ -68,11 +71,11 @@ public class Game {
                         .put("position", FXGL.geto("enemyBasePos"))
         );
 
-        spawn(
+        FXGL.<MainApp>getAppCast().setPlayer(spawn(
                 "Player",
                 new SpawnData()
                         .put("playerData", playerData)
-        );
+        ));
         FXGL.set("killedRobots", 0);
     }
 
