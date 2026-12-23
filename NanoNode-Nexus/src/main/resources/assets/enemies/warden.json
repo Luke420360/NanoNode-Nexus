@@ -1,0 +1,13 @@
+{
+  "name": "Warden",
+  "description": "Boss. Shields the bots around it and freezes the closest towers.",
+  "hp": 2700,
+  "reward": 700,
+  "moveSpeed": 33,
+  "damage": 90,
+  "armor": 8,
+  "weight": 12,
+  "size": 1.7,
+  "color": "#5ad2ff",
+  "imageName": "warden"
+}

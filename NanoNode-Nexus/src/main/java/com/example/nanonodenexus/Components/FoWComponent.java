@@ -1,70 +1,106 @@
 package com.example.nanonodenexus.Components;
 
-import com.almasb.fxgl.dsl.FXGL;
 import com.almasb.fxgl.entity.component.Component;
-import com.example.nanonodenexus.Point;
-import com.example.nanonodenexus.data.FoWData;
-import javafx.geometry.Point2D;
+import com.example.nanonodenexus.Game;
+import com.example.nanonodenexus.ui.Neon;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.PixelWriter;
+import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 
+import java.util.concurrent.ThreadLocalRandom;
+
+/** Nebel des Krieges: weicht mit jedem Abschuss zurück und flimmert wie korrupte Daten. */
 public class FoWComponent extends Component {
-    private final int mazeDimensions = 48;
-    private final Color fogColor = Color.DARKGREY;
+
+    private static final double REDRAW_INTERVAL = 0.09;
+    private static final String GLYPHS = "01<>/\\#=+*%$ABCDEF";
+
+    private final Game game;
+    private final Color fogColor;
+    private final Color glyphColor;
+    private final FoWCell[][] cells = new FoWCell[Game.GRID][Game.GRID];
+    private final char[][] glyphs = new char[Game.GRID * 2][Game.GRID * 2];
+    /** Ein Pixel je Zelle plus Rand; beim Vergrößern entsteht der weiche Verlauf. */
+    private final WritableImage mask = new WritableImage(Game.GRID + 2, Game.GRID + 2);
+    private final Canvas canvas = new Canvas(Game.FIELD, Game.FIELD);
+    private double redrawTimer;
+
+    public FoWComponent(Game game) {
+        this.game = game;
+        this.fogColor = game.getTheme().fog;
+        this.glyphColor = game.getTheme().wall;
+        for (int x = 0; x < Game.GRID; x++) {
+            for (int y = 0; y < Game.GRID; y++) cells[x][y] = new FoWCell(targetAlpha(x, y));
+        }
+        for (char[] column : glyphs) {
+            for (int i = 0; i < column.length; i++) column[i] = randomGlyph();
+        }
+        canvas.setMouseTransparent(true);
+        draw();
+    }
+
+    @Override
+    public void onAdded() {
+        entity.getViewComponent().addChild(canvas);
+    }
+
+    private double targetAlpha(int x, int y) {
+        double depth = game.getFogDepth(x, y);
+        if (depth <= 0) return 0;
+        return depth <= 1 ? 0.62 : depth <= 2 ? 0.88 : 0.985;
+    }
 
     @Override
     public void onUpdate(double tpf) {
-        int killedRobots = FXGL.geti("killedRobots");
-        renderFoW(killedRobots);
+        redrawTimer -= tpf;
+        if (redrawTimer > 0) return;
+        redrawTimer = REDRAW_INTERVAL;
+
+        for (int x = 0; x < Game.GRID; x++) {
+            for (int y = 0; y < Game.GRID; y++) cells[x][y].approach(targetAlpha(x, y), REDRAW_INTERVAL * 1.4);
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int i = 0; i < 60; i++) {
+            glyphs[random.nextInt(glyphs.length)][random.nextInt(glyphs.length)] = randomGlyph();
+        }
+        draw();
     }
 
-    private void renderFoW(int killedRobots) {
-        int startValue = 0;
-        entity.getViewComponent().clearChildren();
-        entity.setZIndex(10);
-        if(killedRobots <= 5) {
-            startValue = 4;
-            FXGL.set("clearView", startValue);
-        }
-        else if(killedRobots <= 10) {
-            startValue = 10;
-            FXGL.set("clearView", startValue);
-        }
-        else if(killedRobots <= 15) {
-            startValue = 15;
-            FXGL.set("clearView", startValue);
-        }
-        else {
-            startValue = 20;
-            FXGL.set("clearView", startValue);
-        }
-
-        for (int row = 0; row < 20; row++) {
-            for (int col = 0; col < 20; col++) {
-                if(row < startValue && col < startValue) continue;
-                double alpha = 1;
-                if((col <=startValue +1 && row <=startValue +2) || (col <=startValue +2  && row <= startValue +1)) {
-                    if(col < row) {
-                        alpha = switch (row - startValue +1) {
-                            case 1 -> 0.25;
-                            case 2 -> 0.5;
-                            case 3 -> 0.75;
-                            default -> alpha;
-                        };
-                    }
-                    else {
-                        alpha = switch (col - startValue +1) {
-                            case 1 -> 0.25;
-                            case 2 -> 0.5;
-                            case 3 -> 0.75;
-                            default -> alpha;
-                        };
-                    }
-                }
-                FoWCell cell = new FoWCell(new Point(col*48, row*48), alpha);
-                entity.getViewComponent().addChild(cell.getCell());
+    private void draw() {
+        PixelWriter pixels = mask.getPixelWriter();
+        int last = Game.GRID - 1;
+        for (int x = -1; x <= Game.GRID; x++) {
+            for (int y = -1; y <= Game.GRID; y++) {
+                double alpha = cells[Math.clamp(x, 0, last)][Math.clamp(y, 0, last)].getAlpha();
+                pixels.setColor(x + 1, y + 1, Color.color(fogColor.getRed(), fogColor.getGreen(), fogColor.getBlue(), alpha));
             }
         }
+
+        GraphicsContext g = canvas.getGraphicsContext2D();
+        g.clearRect(0, 0, Game.FIELD, Game.FIELD);
+        g.setImageSmoothing(true);
+        g.drawImage(mask, -Game.CELL, -Game.CELL, Game.FIELD + 2 * Game.CELL, Game.FIELD + 2 * Game.CELL);
+
+        g.setFont(Neon.text(20));
+        g.setFill(glyphColor);
+        double step = Game.CELL / 2.0;
+        for (int x = 0; x < glyphs.length; x++) {
+            for (int y = 0; y < glyphs.length; y++) {
+                double alpha = cells[x / 2][y / 2].getAlpha();
+                if (alpha < 0.8) continue;
+                // Die Hälfte der Plätze bleibt dunkel, damit es nach Datenregen aussieht
+                int brightness = (glyphs[x][y] * 7 + x * 13) % 10;
+                if (brightness < 5) continue;
+                g.setGlobalAlpha(0.03 * (brightness - 4));
+                g.fillText(String.valueOf(glyphs[x][y]), x * step + 7, y * step + 18);
+            }
+        }
+        g.setGlobalAlpha(1);
     }
 
+    private static char randomGlyph() {
+        return GLYPHS.charAt(ThreadLocalRandom.current().nextInt(GLYPHS.length()));
+    }
 }

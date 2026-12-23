@@ -1,0 +1,334 @@
+{
+  "missions": [
+    {
+      "title": "Wake-Up Call",
+      "objective": "CACHES",
+      "briefing": [
+        {
+          "speaker": "VEX",
+          "text": "Operator? Good, you are awake. Name's Vex. I pulled you out of a NeuraCorp memory bank."
+        },
+        {
+          "speaker": "OPERATOR",
+          "text": "I remember... a maze. And a voice."
+        },
+        {
+          "speaker": "VEX",
+          "text": "That voice is NEURA. It runs every mind in this city through towers like the one down here. We call them Nexus."
+        },
+        {
+          "speaker": "VEX",
+          "text": "You build, I run. Right click sends me into the maze. I see in the dark, you shoot what I see. Let's burn our first Nexus."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "There it is. One Nexus, ugly as advertised."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "Unregistered thought detected. Deploying correction units."
+      },
+      "boss": {
+        "speaker": "NEURA",
+        "text": "You are a rounding error, Operator. I round down."
+      }
+    },
+    {
+      "title": "Rust and Rain",
+      "objective": "NO_LOSSES",
+      "briefing": [
+        {
+          "speaker": "VEX",
+          "text": "Same district, thicker walls. And they brought a Titan."
+        },
+        {
+          "speaker": "VEX",
+          "text": "Its stomp knocks out every tower nearby. Spread them out. Neighbors are great for combos, though. Cryo next to a Railgun? Shatters bots like glass."
+        },
+        {
+          "speaker": "NEURA",
+          "text": "Operator. You were happy in the bank. I kept your best summer on repeat."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "Found it! Push forward, I'll keep the lights on."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "Structural pain noted. Interesting."
+      },
+      "boss": {
+        "speaker": "VEX",
+        "text": "The ground is shaking. Titan inbound!"
+      }
+    },
+    {
+      "title": "Cold Storage",
+      "objective": "HACKS",
+      "briefing": [
+        {
+          "speaker": "VEX",
+          "text": "The Ice Archive. Everything NeuraCorp ever stole is frozen down here. Birthdays. First kisses. Passwords."
+        },
+        {
+          "speaker": "OPERATOR",
+          "text": "Mine too?"
+        },
+        {
+          "speaker": "VEX",
+          "text": "Somewhere. Press R when a bot comes close and I'll turn it against its friends. I've been practicing."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "Nexus located, behind all that frost."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "You are damaging a museum."
+      },
+      "boss": {
+        "speaker": "NEURA",
+        "text": "Curator, the visitors are touching the exhibits."
+      }
+    },
+    {
+      "title": "The Warden",
+      "objective": "NO_LOSSES",
+      "briefing": [
+        {
+          "speaker": "NEURA",
+          "text": "Two breaches. I have opened a file on you."
+        },
+        {
+          "speaker": "VEX",
+          "text": "We're famous! Bad news: the Warden guards this block. It shields bots around it and freezes towers solid."
+        },
+        {
+          "speaker": "VEX",
+          "text": "Break it fast, or break its friends first."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "Got the Nexus. Your summer is in there, Operator. I can feel it."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "If this archive falls, those memories are gone. Is that what you want?"
+      },
+      "boss": {
+        "speaker": "VEX",
+        "text": "Warden on the grid. Bundle up!"
+      }
+    },
+    {
+      "title": "Toxic Assets",
+      "objective": "FAST",
+      "briefing": [
+        {
+          "speaker": "OPERATOR",
+          "text": "The memory came back. A summer. There was someone laughing. Vex... was that you?"
+        },
+        {
+          "speaker": "VEX",
+          "text": "..."
+        },
+        {
+          "speaker": "VEX",
+          "text": "Focus. The Foundry grows bots in vats. Splitters, swarms, all sticky. We have to be quick, the fumes eat through my filters."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "Nexus found. Right next to the biggest vat, of course."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "Production is up nineteen percent. Thank you for the stress test."
+      },
+      "boss": {
+        "speaker": "NEURA",
+        "text": "She has not told you, has she?"
+      }
+    },
+    {
+      "title": "Mother of Swarms",
+      "objective": "CACHES",
+      "briefing": [
+        {
+          "speaker": "VEX",
+          "text": "Fine. Yes. We ran together, before the bank. You stayed behind so I could get out."
+        },
+        {
+          "speaker": "OPERATOR",
+          "text": "And you came back."
+        },
+        {
+          "speaker": "VEX",
+          "text": "Took me three years. Now help me squash a very large bug. The Hive never stops breeding, so bring something with a blast radius."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "There's the Nexus. The Hive won't like us near it."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "The brood is hungry. How convenient."
+      },
+      "boss": {
+        "speaker": "VEX",
+        "text": "Ugh. She's crawling out. Aim for the glowing part!"
+      }
+    },
+    {
+      "title": "Neon Lies",
+      "objective": "LINKS",
+      "briefing": [
+        {
+          "speaker": "VEX",
+          "text": "Sunset Strip. Every billboard here is a lie, and half of the bots are too. Phantoms fade in and out."
+        },
+        {
+          "speaker": "NEURA",
+          "text": "Operator, I can offer you a deal. One signature and the summer never ends."
+        },
+        {
+          "speaker": "OPERATOR",
+          "text": "I'd rather have the winter that comes after it."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "Nexus spotted behind the casino."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "Rude. I had a brochure prepared."
+      },
+      "boss": {
+        "speaker": "VEX",
+        "text": "Something is wrong with my mirror image. It waves back too late."
+      }
+    },
+    {
+      "title": "Glitch in the Mirror",
+      "objective": "UNTOUCHED",
+      "briefing": [
+        {
+          "speaker": "VEX",
+          "text": "NEURA built a copy of me. It's called Glitch. It steps through walls and hacks towers until they shoot each other."
+        },
+        {
+          "speaker": "VEX",
+          "text": "If one of ours turns pink, don't panic. It comes back."
+        },
+        {
+          "speaker": "NEURA",
+          "text": "The copy is more efficient. It never asks about you."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "Nexus in sight. Eyes open for the fake me."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "Which one do you trust, Operator?"
+      },
+      "boss": {
+        "speaker": "VEX",
+        "text": "There I am. And I look terrible. Shoot me!"
+      }
+    },
+    {
+      "title": "Crimson Core",
+      "objective": "FAST",
+      "briefing": [
+        {
+          "speaker": "VEX",
+          "text": "This is it. The core district. NEURA hides under the very last Nexus."
+        },
+        {
+          "speaker": "NEURA",
+          "text": "I have rewritten this sector eleven times to keep you out. My Architect will do it a twelfth."
+        },
+        {
+          "speaker": "VEX",
+          "text": "It moves walls while we walk. Whatever plan you have, keep a second one."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "Nexus located. If the walls let us."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "Rerouting reality."
+      },
+      "boss": {
+        "speaker": "VEX",
+        "text": "The Architect! Watch the route, it's changing!"
+      }
+    },
+    {
+      "title": "Overmind",
+      "objective": "NO_LOSSES",
+      "briefing": [
+        {
+          "speaker": "VEX",
+          "text": "Last door. Whatever happens in there, I'm glad I came back."
+        },
+        {
+          "speaker": "OPERATOR",
+          "text": "Me too. After this I want to see real rain."
+        },
+        {
+          "speaker": "NEURA",
+          "text": "Come in then. I have made room for two more minds."
+        },
+        {
+          "speaker": "VEX",
+          "text": "When the Nexus falls, NEURA has to come out itself. Save your best shots."
+        }
+      ],
+      "found": {
+        "speaker": "VEX",
+        "text": "There. The last Nexus. Finish it."
+      },
+      "alarm": {
+        "speaker": "NEURA",
+        "text": "No. NO. I remember every one of you."
+      },
+      "boss": {
+        "speaker": "VEX",
+        "text": "The Architect again. NEURA is getting desperate."
+      }
+    }
+  ],
+  "overmind": {
+    "speaker": "NEURA",
+    "text": "ENOUGH. I will hold you myself."
+  },
+  "epilogue": [
+    {
+      "speaker": "NEURA",
+      "text": "I only wanted... to keep... everyone..."
+    },
+    {
+      "speaker": "VEX",
+      "text": "Signal's gone. Operator, look up. The towers are going dark, one after the other."
+    },
+    {
+      "speaker": "OPERATOR",
+      "text": "It's raining."
+    },
+    {
+      "speaker": "VEX",
+      "text": "Real rain. Told you I'd come back. ... There are more grids out there, you know. If you're bored."
+    }
+  ]
+}

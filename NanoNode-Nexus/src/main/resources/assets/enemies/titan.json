@@ -1,0 +1,13 @@
+{
+  "name": "Titan",
+  "description": "Boss. Its stomp shuts down nearby towers, so spread them out.",
+  "hp": 3000,
+  "reward": 900,
+  "moveSpeed": 34,
+  "damage": 110,
+  "armor": 6,
+  "weight": 20,
+  "size": 1.45,
+  "color": "#ff32b4",
+  "imageName": "titan"
+}

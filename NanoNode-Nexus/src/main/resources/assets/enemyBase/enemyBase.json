@@ -1,7 +1,9 @@
 {
-  "hp": 150,
-  "reward": 15,
-  "moveSpeed": 2.2,
-  "interval": 0.5,
-  "imageName": "EnemyBase.png"
+  "hp": 2200,
+  "hpPerLevel": 900,
+  "reward": 500,
+  "interval": 9,
+  "damage": 45,
+  "range": 4.5,
+  "imageName": "nexus.png"
 }

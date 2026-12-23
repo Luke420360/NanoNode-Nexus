@@ -1,0 +1,11 @@
+{
+  "name": "Repair Node",
+  "description": "Heals towers and your core.",
+  "cost": 500,
+  "hp": 220,
+  "damage": 16,
+  "range": 2.6,
+  "interval": 1.0,
+  "color": "#3cff96",
+  "imageName": "towers/repair.png"
+}

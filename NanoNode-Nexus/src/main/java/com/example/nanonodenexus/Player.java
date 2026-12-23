@@ -1,28 +1,66 @@
 package com.example.nanonodenexus;
 
 import com.almasb.fxgl.dsl.FXGL;
-import com.almasb.fxgl.texture.AnimatedTexture;
-import com.almasb.fxgl.texture.AnimationChannel;
-import com.example.nanonodenexus.data.EnemyData;
+import com.example.nanonodenexus.audio.AudioManager;
 import com.example.nanonodenexus.data.PlayerData;
-import javafx.scene.image.Image;
-import javafx.util.Duration;
+import com.example.nanonodenexus.ui.SpriteView;
+import javafx.scene.paint.Color;
 
-import static com.almasb.fxgl.dsl.FXGLForKtKt.image;
+/** Der Operator oben links. Fällt er, ist der Lauf vorbei. */
+public class Player extends Base {
 
-public class Player extends Entity {
-    private AnimatedTexture texture;
-    private AnimationChannel animIdle, animWalk;
+    public static final Point CELL = new Point(0, 0);
 
-    protected Player(PlayerData data) {
-        super(new Point(200,300), 400, new Point(28, 32), EntityType.PLAYER);
-        this.dimensions = new Point(28, 32);
-        this.setImage("playerIdle.png");
+    private final SpriteView view;
+    private double poseTimer;
+    private double soundTimer;
+
+    protected Player(PlayerData data, SpriteView view) {
+        super(CELL, data.hp(), EntityType.PLAYER);
+        this.view = view;
     }
 
     @Override
     public void onAdded() {
-        Point playerPos = FXGL.geto("playerPos");
-        entity.setPosition(playerPos.x(), playerPos.y());
+        super.onAdded();
+        view.setFrame(0);
+    }
+
+    @Override
+    public void onUpdate(double tpf) {
+        view.update(tpf);
+        soundTimer -= tpf;
+        if (poseTimer > 0) {
+            poseTimer -= tpf;
+            if (poseTimer <= 0) view.setFrame(0);
+        }
+    }
+
+    /** Kurze Kommando-Pose beim Bauen und beim Einsatz von Fähigkeiten. */
+    public void command() {
+        view.setFrame(1);
+        poseTimer = 0.45;
+    }
+
+    @Override
+    protected void onDamaged(int damage) {
+        view.flash();
+        effects().burst(getCenter().getX(), getCenter().getY(), Color.web("#ff3355"), 14, 150, 0.5, 4);
+        effects().shake(7);
+        FXGL.<MainApp>getAppCast().getHud().flashDamage();
+        if (soundTimer <= 0) {
+            AudioManager.play("damage");
+            soundTimer = 0.25;
+        }
+    }
+
+    @Override
+    public Color getColor() {
+        return Color.web("#3cebff");
+    }
+
+    @Override
+    protected void onDeath() {
+        game().onPlayerDeath();
     }
 }

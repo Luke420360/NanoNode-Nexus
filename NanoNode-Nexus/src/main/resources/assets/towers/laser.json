@@ -1,0 +1,11 @@
+{
+  "name": "Prism Laser",
+  "description": "Steady beam that burns hotter the longer it stays on one bot.",
+  "cost": 850,
+  "hp": 150,
+  "damage": 8,
+  "range": 3.8,
+  "interval": 0.2,
+  "color": "#b46eff",
+  "imageName": "towers/laser.png"
+}

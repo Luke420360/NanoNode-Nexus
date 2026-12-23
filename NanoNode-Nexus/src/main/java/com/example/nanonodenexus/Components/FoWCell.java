@@ -1,23 +1,25 @@
 package com.example.nanonodenexus.Components;
 
-import com.almasb.fxgl.entity.component.Component;
-import com.example.nanonodenexus.Point;
-import javafx.geometry.Point2D;
-import javafx.scene.Node;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
+/** Eine Nebelzelle, deren Deckkraft weich auf ihren Zielwert zuläuft. */
+class FoWCell {
 
-public class FoWCell extends Node {
-    private final Rectangle cell;
+    private double alpha;
 
-    public FoWCell(Point position, double alphaColor) {
-        int width = 48;
-        cell = new Rectangle(position.x(),position.y(), width, width);
-        cell.setFill(Color.rgb(20,20,20,alphaColor));
+    FoWCell(double alpha) {
+        this.alpha = alpha;
     }
 
-    public Rectangle getCell() {
-        return cell;
+    /** @return true, solange sich die Zelle noch verändert */
+    boolean approach(double target, double step) {
+        if (Math.abs(target - alpha) < 0.004) {
+            alpha = target;
+            return false;
+        }
+        alpha += Math.max(-step, Math.min(step, target - alpha));
+        return true;
     }
 
+    double getAlpha() {
+        return alpha;
+    }
 }

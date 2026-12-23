@@ -1,0 +1,11 @@
+{
+  "name": "Nova Mortar",
+  "description": "Heavy shells, wide blast.",
+  "cost": 750,
+  "hp": 170,
+  "damage": 95,
+  "range": 4.8,
+  "interval": 2.2,
+  "color": "#beff46",
+  "imageName": "towers/mortar.png"
+}

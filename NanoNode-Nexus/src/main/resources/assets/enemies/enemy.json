@@ -1,7 +1,13 @@
 {
-  "hp": 450,
-  "reward": 150,
-  "moveSpeed": 2.2,
-  "interval": 0.5,
-  "imageName": "enemy.png"
+  "name": "Drone",
+  "description": "Standard bot without tricks.",
+  "hp": 110,
+  "reward": 60,
+  "moveSpeed": 72,
+  "damage": 18,
+  "armor": 0,
+  "weight": 1,
+  "size": 1,
+  "color": "#bec8ff",
+  "imageName": "drone"
 }

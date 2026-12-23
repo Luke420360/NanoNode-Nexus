@@ -1,0 +1,13 @@
+{
+  "name": "Runner",
+  "description": "Very fast, but fragile. Cryo slows it down.",
+  "hp": 60,
+  "reward": 45,
+  "moveSpeed": 145,
+  "damage": 10,
+  "armor": 0,
+  "weight": 1.1,
+  "size": 0.9,
+  "color": "#ffbe32",
+  "imageName": "runner"
+}

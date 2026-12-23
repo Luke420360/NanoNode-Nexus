@@ -1,0 +1,13 @@
+{
+  "name": "Glitch",
+  "description": "Boss. Jumps ahead on its route and hacks towers, which then shoot at each other.",
+  "hp": 2300,
+  "reward": 750,
+  "moveSpeed": 40,
+  "damage": 70,
+  "armor": 0,
+  "weight": 12,
+  "size": 1.6,
+  "color": "#ff5adc",
+  "imageName": "glitch"
+}

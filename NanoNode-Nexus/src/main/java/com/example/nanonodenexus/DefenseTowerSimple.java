@@ -1,63 +1,29 @@
 package com.example.nanonodenexus;
 
-import com.almasb.fxgl.core.math.Vec2;
-import com.almasb.fxgl.dsl.FXGL;
-import com.almasb.fxgl.entity.Entity;
-import com.almasb.fxgl.entity.SpawnData;
-import com.almasb.fxgl.time.LocalTimer;
-import com.example.nanonodenexus.data.EMPBallData;
-import com.example.nanonodenexus.data.TowerData;
+import com.example.nanonodenexus.audio.AudioManager;
 import javafx.geometry.Point2D;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
-import javafx.util.Duration;
 
-import static com.almasb.fxgl.dsl.FXGL.*;
+/** EMP-Turm: schneller Allrounder, ab Stufe 3 mit Doppelschuss. */
+public class DefenseTowerSimple extends DefenseTower {
 
-public class DefenseTowerSimple extends DefenseTower{
-
-    private LocalTimer shootTimer = newLocalTimer();
-    private Duration shootInterval = Duration.seconds(0.5);
-    private Point2D position;
-
-    protected DefenseTowerSimple(TowerData data, Point position) {
-        super(position, data.hp(),  position, EntityType.TOWER);
-        this.position = new Point2D(position.x(), position.y());
-        this.setImage("tower.png");
+    protected DefenseTowerSimple(Point cell) {
+        super(TowerType.EMP, cell);
     }
 
     @Override
-    public void onAdded() {
-        entity.setPosition(position);
-        shootTimer = newLocalTimer();
-        shootTimer.capture();
-    }
+    protected boolean fire() {
+        Entity target = findTarget();
+        if (target == null) return false;
 
-    @Override
-    public void onUpdate(double tpf) {
-        if (!this.isActive) return;
-        if (entity != null) {
-            if (shootTimer.elapsed(shootInterval)) {
-                getGameWorld().getClosestEntity(entity, e -> e.isType(EntityType.ENEMY) || e.isType(EntityType.ENEMY_BASE))
-                        .ifPresent(nearestEnemy -> {
-                            var enemyPosition = nearestEnemy.getPosition();
-                            if(enemyPosition.distance(this.position) > 4*48) return;
-                            shoot(nearestEnemy);
-                        });
-                shootTimer.capture();
-            }
+        Point2D muzzle = getMuzzle();
+        if (getLevel() == MAX_LEVEL) {
+            NNNFactory.spawnEmpBall(muzzle.add(-6, 0), target, getDamage() * 3 / 5, has(Synergy.ARC));
+            NNNFactory.spawnEmpBall(muzzle.add(6, 0), target, getDamage() * 3 / 5, has(Synergy.ARC));
+        } else {
+            NNNFactory.spawnEmpBall(muzzle, target, getDamage(), has(Synergy.ARC));
         }
+        effects().glow(muzzle.getX(), muzzle.getY(), getColor(), 16, 0.12);
+        AudioManager.play("shoot_emp");
+        return true;
     }
-
-    public void shoot(Entity enemy) {
-        EMPBallData empBallData = getAssetLoader().loadJSON("empBalls/empBall.json" , EMPBallData.class).orElse(null);
-        spawn(
-                "EmpBall",
-                new SpawnData()
-                        .put("initPoint", position)
-                        .put("empBallData", empBallData)
-                        .put("target",  enemy)
-        );
-    }
-
 }

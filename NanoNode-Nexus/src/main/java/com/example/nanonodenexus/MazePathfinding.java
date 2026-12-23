@@ -1,80 +1,63 @@
 package com.example.nanonodenexus;
 
-import com.almasb.fxgl.dsl.FXGL;
-import com.almasb.fxgl.dsl.components.EffectComponent;
-import com.almasb.fxgl.pathfinding.maze.Maze;
-import com.almasb.fxgl.pathfinding.maze.MazeCell;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
-
 import java.util.*;
+import java.util.function.ToIntBiFunction;
 
+/** A*-Wegsuche im Labyrinth. */
 public class MazePathfinding {
 
-    private Maze maze; // Your Maze class
-    private int width, height;
+    private static final int[][] DIRECTIONS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 
-    public MazePathfinding(Maze maze) {
+    private final NexusMaze maze;
+
+    public MazePathfinding(NexusMaze maze) {
         this.maze = maze;
-        this.width = maze.getWidth();
-        this.height = maze.getHeight();
     }
 
     public List<AStarMazeCell> findPath(int x1, int y1, int x2, int y2) {
-        //Queue<AStarMazeCell> openSet = new LinkedList<>();
-        Comparator<AStarMazeCell> comparator = Comparator.comparingInt(c -> c.getFCost());
-        PriorityQueue<AStarMazeCell> openSet = new PriorityQueue<>(comparator);
-        Set<AStarMazeCell> closedSet = new HashSet<>();
-        Map<AStarMazeCell, AStarMazeCell> cameFrom = new HashMap<>();
+        return findPath(x1, y1, x2, y2, (x, y) -> 0);
+    }
 
-        AStarMazeCell start = new AStarMazeCell(maze.get(x1, y1));
-        AStarMazeCell target = new AStarMazeCell(maze.get(x2, y2));
+    /**
+     * Sucht den günstigsten Weg. Jeder Schritt kostet 1, dazu kommen die Zusatzkosten der
+     * betretenen Zelle. So weichen Gegner Türmen aus, solange der Umweg nicht zu lang ist.
+     *
+     * @return Zellen von Start bis Ziel, beide eingeschlossen, oder eine leere Liste
+     */
+    public List<AStarMazeCell> findPath(int x1, int y1, int x2, int y2, ToIntBiFunction<Integer, Integer> extraCost) {
+        AStarMazeCell[][] cells = new AStarMazeCell[maze.getWidth()][maze.getHeight()];
+        boolean[][] closed = new boolean[maze.getWidth()][maze.getHeight()];
+        PriorityQueue<AStarMazeCell> openSet = new PriorityQueue<>(Comparator.comparingInt(AStarMazeCell::getFCost));
 
+        AStarMazeCell start = new AStarMazeCell(x1, y1);
         start.setGCost(0);
-        start.setHCost(heuristic(start, target));
-
+        start.setHCost(heuristic(x1, y1, x2, y2));
+        cells[x1][y1] = start;
         openSet.add(start);
-        int maceCellWidth = FXGL.geti("maceCellWidth");
 
-        while (!openSet.isEmpty() && openSet.size() < width * height * 100) { //
+        while (!openSet.isEmpty()) {
             AStarMazeCell current = openSet.poll();
-            System.out.printf("openSet.size(): " + openSet.size());
-            if (current.getX() == target.getX() && current.getY() == target.getY()) {
-                return reconstructPath(cameFrom, current);
-            }
+            int x = current.getX();
+            int y = current.getY();
+            if (x == x2 && y == y2) return reconstructPath(current);
+            if (closed[x][y]) continue;
+            closed[x][y] = true;
 
-            closedSet.add(current);
+            for (int[] d : DIRECTIONS) {
+                int nx = x + d[0];
+                int ny = y + d[1];
+                if (!maze.isOpen(x, y, nx, ny) || closed[nx][ny]) continue;
 
-//            FXGL.entityBuilder()
-//                    .at((current.getX()+.5) * maceCellWidth, (current.getY()+.5) * maceCellWidth)
-//                    .view(rect)
-//                    .with(new EffectComponent())
-//                    .buildAndAttach();
+                int cost = current.getGCost() + 1 + extraCost.applyAsInt(nx, ny);
+                if (cells[nx][ny] != null && cells[nx][ny].getGCost() <= cost) continue;
 
-            for (AStarMazeCell neighbor : getNeighbors(current)) {
-                if (closedSet.contains(neighbor)) continue;
-
-                int tentativeGScore = current.getGCost() + 1; // Assuming each step costs 1
-                boolean contains = false;
-                for (AStarMazeCell cell : openSet) {
-                    if (cell.getX() == neighbor.getX() && cell.getY() == neighbor.getY()) {
-                        contains = true;
-                        break;
-                    }
-                }
-
-                if (!contains) { // || tentativeGScore < neighbor.getGCost()
-                    // Update the neighbor's scores and parent
-                    cameFrom.put(neighbor, current);
-                    neighbor.setGCost(tentativeGScore);
-                    if (!contains) {
-                        openSet.add(neighbor);
-                    } else {
-                        // This block may be needed or not depending on how your priority queue handles updates
-                        openSet.remove(neighbor);
-                        openSet.add(neighbor);
-                    }
-                }
+                // Immer ein neuer Knoten: die PriorityQueue sortiert geänderte Knoten nicht um
+                AStarMazeCell neighbor = new AStarMazeCell(nx, ny);
+                neighbor.setGCost(cost);
+                neighbor.setHCost(heuristic(nx, ny, x2, y2));
+                neighbor.setParent(current);
+                cells[nx][ny] = neighbor;
+                openSet.add(neighbor);
             }
         }
 
@@ -82,62 +65,13 @@ public class MazePathfinding {
         return Collections.emptyList();
     }
 
-    private List<AStarMazeCell> reconstructPath(Map<AStarMazeCell, AStarMazeCell> cameFrom, AStarMazeCell current) {
-        List<AStarMazeCell> path = new ArrayList<>();
-        while (current != null) {
-            path.add(current);
-            current = cameFrom.get(current);
-        }
-        System.out.printf("path length: " + path.size());
-        Collections.reverse(path);
-        return path;
+    private List<AStarMazeCell> reconstructPath(AStarMazeCell target) {
+        LinkedList<AStarMazeCell> path = new LinkedList<>();
+        for (AStarMazeCell cell = target; cell != null; cell = cell.getParent()) path.addFirst(cell);
+        return new ArrayList<>(path);
     }
 
-    public List<AStarMazeCell> getNeighbors(AStarMazeCell cell) {
-
-        List<AStarMazeCell> neighbors = new ArrayList<>();
-        int y = cell.getY();
-        int x = cell.getX();
-
-        // top cell
-        if (y > 0 && !(maze.get(x, y).hasTopWall())) {
-            neighbors.add(new AStarMazeCell(maze.get(x, y - 1)));
-        }
-        // right cell
-        if (x < width - 1 && !(maze.get(x + 1, y).hasLeftWall())) {
-            neighbors.add(new AStarMazeCell(maze.get(x + 1, y)));
-        }
-        // bottom cell
-        if (y < height - 1 && !maze.get(x, y + 1).hasTopWall()) {
-            neighbors.add(new AStarMazeCell(maze.get(x, y + 1)));
-        }
-        // left cell
-        if (x > 0 && !cell.hasLeftWall()) {
-            neighbors.add(new AStarMazeCell(maze.get(x - 1, y)));
-        }
-
-        return neighbors;
-    }
-
-    private int heuristic(AStarMazeCell cell, AStarMazeCell target) {
-        return Math.abs(cell.getX() - target.getX()) + Math.abs(cell.getY() - target.getY());
-    }
-
-    public void renderMaze() {
-        List<MazeCell> mazeCells = maze.getCells();
-        for (MazeCell mazeCell : mazeCells) {
-            int x = mazeCell.getX();
-            int y = mazeCell.getY();
-            boolean topWall = mazeCell.hasTopWall();
-            boolean leftWall = mazeCell.hasLeftWall();
-            int maceCellWidth = FXGL.geti("maceCellWidth");
-
-            Rectangle rect = new Rectangle(maceCellWidth - (leftWall ? 2 : 0), maceCellWidth - (topWall ? 2 : 0), Color.rgb(63,8,95));
-            FXGL.entityBuilder()
-                    .at((x * maceCellWidth) + (leftWall ? 2 : 0), (y * maceCellWidth) + (topWall ? 2 : 0))
-                    .view(rect)
-                    .with(new EffectComponent())
-                    .buildAndAttach();
-        }
+    private int heuristic(int x1, int y1, int x2, int y2) {
+        return Math.abs(x1 - x2) + Math.abs(y1 - y2);
     }
 }

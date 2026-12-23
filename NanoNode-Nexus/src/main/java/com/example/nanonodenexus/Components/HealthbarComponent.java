@@ -1,59 +1,40 @@
 package com.example.nanonodenexus.Components;
 
-import com.almasb.fxgl.dsl.FXGL;
-import com.almasb.fxgl.dsl.components.HealthIntComponent;
 import com.almasb.fxgl.dsl.components.view.ChildViewComponent;
-import com.almasb.fxgl.entity.Entity;
-import com.almasb.fxgl.ui.ProgressBar;
-import com.example.nanonodenexus.EntityType;
+import com.example.nanonodenexus.Entity;
 import com.example.nanonodenexus.Game;
-import com.example.nanonodenexus.MainApp;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 
+/** Lebensbalken über einem Objekt, normalerweise erst nach dem ersten Treffer sichtbar. */
 public class HealthbarComponent extends ChildViewComponent {
 
-    private HealthIntComponent hp;
-    private ProgressBar hpBar;
+    private static final Color FULL = Color.web("#5dff8f");
+    private static final Color EMPTY = Color.web("#ff2d55");
 
-    public HealthbarComponent() {
-        super(0, 64, false);
+    private final Entity owner;
+    private final double width;
+    private final boolean alwaysVisible;
+    private final Rectangle bar;
 
-        hpBar = new ProgressBar(false);
-        hpBar.setWidth(60);
-        hpBar.setHeight(8);
-        hpBar.setFill(Color.LIGHTGREEN);
-        hpBar.setLabelVisible(false);
+    public HealthbarComponent(Entity owner, double width, boolean alwaysVisible) {
+        super((Game.CELL - width) / 2, alwaysVisible && width > 50 ? -14 : -5, false);
+        this.owner = owner;
+        this.width = width;
+        this.alwaysVisible = alwaysVisible;
 
-        getViewRoot().getChildren().add(hpBar);
+        Rectangle back = new Rectangle(-1, -1, width + 2, 6);
+        back.setFill(Color.rgb(8, 2, 20, 0.85));
+        bar = new Rectangle(0, 0, width, 4);
+        getViewRoot().getChildren().addAll(back, bar);
+        getViewRoot().setVisible(alwaysVisible);
     }
 
     @Override
-    public void onAdded() {
-        super.onAdded();
-        hpBar.maxValueProperty().bind(hp.maxValueProperty());
-        hpBar.currentValueProperty().bind(hp.valueProperty());
-    }
-
     public void onUpdate(double tpf) {
-        if (hpBar.currentValueProperty().intValue() <= 0) {
-            Entity entityToRemove = entity;
-            Game game = FXGL.geto("gameInstance");
-            if(entity.isType(EntityType.ENEMY)) {
-                game.addKilledRobot();
-                game.removeEntityFromFXGLEntity(entity);
-            } else if (entity.isType(EntityType.TOWER)) {
-                game.removeEntityFromFXGLEntity(entity);
-            } else if (entity.isType(EntityType.PLAYER)) {
-                MainApp app = FXGL.geto("setInfo");
-                app.setInfo("YOU DIED!", 10);
-                app.setGameEnd();
-            }
-            else if (entity.isType(EntityType.ENEMY_BASE)) {
-                entity.removeFromWorld();
-                game.levelUp();
-                return;
-            }
-            FXGL.getGameWorld().removeEntity(entity);
-        }
+        double ratio = owner.getHpRatio();
+        getViewRoot().setVisible(alwaysVisible || ratio < 1);
+        bar.setWidth(width * ratio);
+        bar.setFill(EMPTY.interpolate(FULL, ratio));
     }
 }

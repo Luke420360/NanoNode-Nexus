@@ -1,0 +1,11 @@
+{
+  "name": "Railgun",
+  "description": "Pierces armor and whole lines.",
+  "cost": 900,
+  "hp": 140,
+  "damage": 210,
+  "range": 6.5,
+  "interval": 2.8,
+  "color": "#ff3c78",
+  "imageName": "towers/rail.png"
+}

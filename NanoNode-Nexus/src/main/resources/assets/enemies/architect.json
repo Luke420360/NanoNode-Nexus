@@ -1,0 +1,13 @@
+{
+  "name": "Architect",
+  "description": "Boss. Tears down walls and raises new ones, so the route keeps changing.",
+  "hp": 3200,
+  "reward": 800,
+  "moveSpeed": 30,
+  "damage": 110,
+  "armor": 8,
+  "weight": 12,
+  "size": 1.7,
+  "color": "#ff4650",
+  "imageName": "architect"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "NEURA",
+  "description": "The Overmind. It uses the tricks of all its guardians, one phase after the other.",
+  "hp": 5200,
+  "reward": 3000,
+  "moveSpeed": 20,
+  "damage": 160,
+  "armor": 8,
+  "weight": 12,
+  "size": 2.1,
+  "color": "#ff3caa",
+  "imageName": "overmind"
+}

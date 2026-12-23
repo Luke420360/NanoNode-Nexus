@@ -1,8 +1,5 @@
 {
-  "hp": 150,
-  "reward": 15,
-  "moveSpeed": 2.2,
-  "interval": 0.5,
-  "imageName": "playerIdle.png",
-  "imageName2": "playerMove.png"
+  "hp": 400,
+  "imageName": "playerIdleNeon.png",
+  "imageName2": "playerMoveNeon.png"
 }

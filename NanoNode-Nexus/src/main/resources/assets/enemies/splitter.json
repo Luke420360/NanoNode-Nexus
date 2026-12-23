@@ -1,0 +1,13 @@
+{
+  "name": "Splitter",
+  "description": "Breaks into three Swarmlings. Blast damage helps.",
+  "hp": 240,
+  "reward": 90,
+  "moveSpeed": 60,
+  "damage": 22,
+  "armor": 0,
+  "weight": 3,
+  "size": 1.05,
+  "color": "#965aff",
+  "imageName": "splitter"
+}

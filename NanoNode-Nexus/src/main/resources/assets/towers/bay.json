@@ -1,0 +1,11 @@
+{
+  "name": "Drone Bay",
+  "description": "Launches wingmen that hunt bots in a wide area.",
+  "cost": 800,
+  "hp": 170,
+  "damage": 20,
+  "range": 5.0,
+  "interval": 0.7,
+  "color": "#ffbe50",
+  "imageName": "towers/bay.png"
+}

@@ -1,53 +1,95 @@
 package com.example.nanonodenexus;
 
-import com.almasb.fxgl.dsl.FXGL;
-import com.almasb.fxgl.entity.SpawnData;
-import com.almasb.fxgl.time.LocalTimer;
+import com.example.nanonodenexus.audio.AudioManager;
 import com.example.nanonodenexus.data.EnemyBaseData;
-import com.example.nanonodenexus.data.EnemyData;
+import com.example.nanonodenexus.ui.SpriteView;
 import javafx.geometry.Point2D;
-import javafx.util.Duration;
+import javafx.scene.paint.Color;
 
-import static com.almasb.fxgl.dsl.FXGL.*;
-import static java.lang.System.*;
+/** Der feindliche Nexus: erzeugt Wellen, wehrt sich gegen nahe Türme und muss fallen. */
+public class EnemyBase extends Base {
 
-public class EnemyBase extends Entity {
+    private static final Color COLOR = Color.web("#ff3c8c");
 
-    private LocalTimer timer = newLocalTimer();
-    private Duration interval = Duration.seconds(5);
+    private final EnemyBaseData data;
+    private final SpriteView view;
+    private double zapTimer;
+    private double sinceHit = 10;
+    private double regeneration;
+    private boolean alarmed;
 
-    protected EnemyBase(EnemyBaseData data, Point position) {
-        super(position, data.hp(), new Point(48, 48), EntityType.ENEMY_BASE);
-        this.dimensions = new Point(48,48);
-        this.setPosition(position);
-        this.setImage("EnemyBase.png");
+    protected EnemyBase(EnemyBaseData data, Point cell, int maxHp, SpriteView view) {
+        super(cell, maxHp, EntityType.ENEMY_BASE);
+        this.data = data;
+        this.view = view;
+        this.zapTimer = data.interval();
     }
 
-    @Override
-    public void onAdded() {
-        Point2D initPosition = new Point2D(getPosition().x(), getPosition().y());
-        out.println(initPosition);
-        entity.setPosition(initPosition);
+    /** Beim Laden eines Spielstands soll der Alarm nicht noch einmal auslösen. */
+    public void setAlarmed(boolean alarmed) {
+        this.alarmed = alarmed;
+    }
+
+    public boolean isAlarmed() {
+        return alarmed;
     }
 
     @Override
     public void onUpdate(double tpf) {
+        if (!isActive) return;
+        view.update(tpf);
 
-
-        if (timer.elapsed(interval)) {
-            Game game = FXGL.geto("gameInstance");
-            int duration = 5 -  geti("level") / 5;
-            this.interval = Duration.seconds(duration);
-            EnemyData enemyData = FXGL.geto("enemyData");
-            com.almasb.fxgl.entity.Entity FXGLEntity = spawn(
-                    "Enemy",
-                    new SpawnData().put("enemyData", enemyData)
-            );
-            Enemy enemy = (Enemy) game.getEntityFromFXGL(FXGLEntity);
-            game.addLevelModifier(enemy);
-            timer.capture();
+        sinceHit += tpf;
+        if (sinceHit > 6) {
+            regeneration += getMaxHp() * 0.004 * tpf;
+            heal((int) regeneration);
+            regeneration -= (int) regeneration;
         }
-//        if(this.getHp() <= 0) gameEnd();
 
+        zapTimer -= tpf;
+        if (zapTimer <= 0) zapNearestTower();
+    }
+
+    private void zapNearestTower() {
+        DefenseTower nearest = null;
+        for (DefenseTower tower : game().getTowers()) {
+            if (distanceTo(tower) > data.range() * Game.CELL) continue;
+            if (nearest == null || distanceTo(tower) < distanceTo(nearest)) nearest = tower;
+        }
+        if (nearest == null) {
+            zapTimer = 0.5;
+            return;
+        }
+        zapTimer = data.interval();
+        Point2D from = getCenter();
+        Point2D to = nearest.getCenter();
+        effects().bolt(from.getX(), from.getY(), to.getX(), to.getY(), COLOR, 4, 0.4);
+        effects().burst(to.getX(), to.getY(), COLOR, 12, 130, 0.4, 4);
+        AudioManager.play("shoot_tesla");
+        nearest.takeDamage(data.damage() + 8 * game().getLevel());
+    }
+
+    @Override
+    protected void onDamaged(int damage) {
+        view.flash();
+        sinceHit = 0;
+        if (!alarmed && getHp() > 0 && getHpRatio() < 0.5) {
+            alarmed = true;
+            game().onBaseAlarm();
+        }
+    }
+
+    @Override
+    public Color getColor() {
+        return COLOR;
+    }
+
+    @Override
+    protected void onDeath() {
+        Point2D c = getCenter();
+        effects().explosion(c.getX(), c.getY(), COLOR, 5);
+        effects().explosion(c.getX(), c.getY(), Color.web("#ffd746"), 3);
+        AudioManager.play("explode_big");
+        game().onBaseDestroyed();
     }
 }

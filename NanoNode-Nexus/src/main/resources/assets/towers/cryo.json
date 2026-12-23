@@ -1,0 +1,11 @@
+{
+  "name": "Cryo Spire",
+  "description": "Chills everything in range.",
+  "cost": 400,
+  "hp": 150,
+  "damage": 11,
+  "range": 3.0,
+  "interval": 0.9,
+  "color": "#5ac8ff",
+  "imageName": "towers/cryo.png"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Medic",
+  "description": "Heals bots around it. Take it out first.",
+  "hp": 170,
+  "reward": 110,
+  "moveSpeed": 64,
+  "damage": 8,
+  "armor": 0,
+  "weight": 2.6,
+  "size": 1,
+  "color": "#50ff82",
+  "imageName": "medic"
+}

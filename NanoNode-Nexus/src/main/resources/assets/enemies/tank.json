@@ -1,0 +1,13 @@
+{
+  "name": "Tank",
+  "description": "Slow and armored. Weak shots bounce off, use Railguns or Mortars.",
+  "hp": 460,
+  "reward": 170,
+  "moveSpeed": 44,
+  "damage": 45,
+  "armor": 10,
+  "weight": 3.2,
+  "size": 1.12,
+  "color": "#ff3c5a",
+  "imageName": "tank"
+}

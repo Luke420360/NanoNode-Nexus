@@ -1,23 +1,21 @@
 package com.example.nanonodenexus;
-import com.almasb.fxgl.pathfinding.maze.MazeCell;
 
 import java.util.Objects;
 
+/** Knoten der A*-Suche. */
 public class AStarMazeCell {
-    private MazeCell mazeCell;
+    private final int x;
+    private final int y;
     private int gCost;
     private int hCost;
     private AStarMazeCell parent;
 
-    public AStarMazeCell(MazeCell mazeCell) {
-        this.mazeCell = mazeCell;
+    public AStarMazeCell(int x, int y) {
+        this.x = x;
+        this.y = y;
         this.gCost = Integer.MAX_VALUE; // Initialize with maximum value
         this.hCost = 0; // Will be set during pathfinding
         this.parent = null;
-    }
-
-    public MazeCell getMazeCell() {
-        return mazeCell;
     }
 
     public int getGCost() {
@@ -48,34 +46,21 @@ public class AStarMazeCell {
         this.parent = parent;
     }
 
-    // Add delegate methods for your MazeCell as needed, for example:
-    public boolean hasTopWall() {
-        return mazeCell.hasTopWall();
-    }
-
-    public boolean hasLeftWall() {
-        return mazeCell.hasLeftWall();
-    }
-
     public int getX() {
-        return mazeCell.getX();
+        return x;
     }
 
     public int getY() {
-        return mazeCell.getY();
+        return y;
     }
 
-    public boolean equals(AStarMazeCell obj) {
-        boolean isEqual = this.getX() == obj.getX() && this.getY() == obj.getY();
-        if (isEqual) {
-            System.out.println("isEqual");
-        }
-        return isEqual;
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof AStarMazeCell other && x == other.x && y == other.y;
     }
-
 
     @Override
     public int hashCode() {
-        return Objects.hash(getX(), getY());
+        return Objects.hash(x, y);
     }
 }

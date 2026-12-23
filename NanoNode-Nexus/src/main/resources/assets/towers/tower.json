@@ -1,7 +1,11 @@
 {
+  "name": "EMP Tower",
+  "description": "Fast all-round pulse gun.",
+  "cost": 300,
   "hp": 150,
-  "reward": 15,
-  "moveSpeed": 2.2,
+  "damage": 30,
+  "range": 3.6,
   "interval": 0.5,
-  "imageName": "tower.png"
+  "color": "#ff78be",
+  "imageName": "towers/emp.png"
 }

@@ -1,0 +1,13 @@
+{
+  "name": "Swarmling",
+  "description": "Small, quick and rarely alone. Tesla arcs clear them.",
+  "hp": 45,
+  "reward": 18,
+  "moveSpeed": 115,
+  "damage": 8,
+  "armor": 0,
+  "weight": 0.5,
+  "size": 0.85,
+  "color": "#be6eff",
+  "imageName": "swarm"
+}

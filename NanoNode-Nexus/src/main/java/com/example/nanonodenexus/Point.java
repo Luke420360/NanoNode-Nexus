@@ -1,5 +1,7 @@
 package com.example.nanonodenexus;
 
+import java.util.Objects;
+
 public class Point {
     private int x;
     private int y;
@@ -25,6 +27,18 @@ public class Point {
         this.y = y;
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof Point other && x == other.x && y == other.y;
+    }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
+    }
 
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ")";
+    }
 }

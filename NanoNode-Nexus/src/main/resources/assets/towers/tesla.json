@@ -1,0 +1,11 @@
+{
+  "name": "Tesla Coil",
+  "description": "Lightning leaps between bots.",
+  "cost": 600,
+  "hp": 170,
+  "damage": 44,
+  "range": 3.2,
+  "interval": 1.0,
+  "color": "#ffbe3c",
+  "imageName": "towers/tesla.png"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Phantom",
+  "description": "Flickers out and cannot be hit meanwhile. Cryo Pulse keeps it solid.",
+  "hp": 190,
+  "reward": 115,
+  "moveSpeed": 84,
+  "damage": 20,
+  "armor": 0,
+  "weight": 2.6,
+  "size": 1,
+  "color": "#3ce6ff",
+  "imageName": "phantom"
+}

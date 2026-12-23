@@ -1,96 +1,105 @@
 package com.example.nanonodenexus;
 
 import com.almasb.fxgl.dsl.FXGL;
-import com.almasb.fxgl.dsl.components.EffectComponent;
-import com.almasb.fxgl.dsl.components.HealthIntComponent;
 import com.almasb.fxgl.entity.component.Component;
-import com.example.nanonodenexus.Components.HealthbarComponent;
+import com.example.nanonodenexus.effects.EffectsLayer;
 import javafx.geometry.Point2D;
-import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.ImagePattern;
-import javafx.scene.shape.Rectangle;
 
+/** Basis aller Spielobjekte mit Lebenspunkten. */
 public abstract class Entity extends Component {
 
-    protected Entity(Point position, int maxHP, Point dimensions, EntityType type) {
-        this.position = position;
-        this.maxHp = maxHP;
-        this.dimensions = dimensions;
+    protected boolean isActive = true;
+    private int hp;
+    private int maxHp;
+    protected final EntityType entityType;
+
+    protected Entity(int maxHp, EntityType type) {
+        this.maxHp = maxHp;
+        this.hp = maxHp;
         this.entityType = type;
-        this.isActive = true;
-        setHp(maxHP);
+    }
+
+    protected static Game game() {
+        return FXGL.<MainApp>getAppCast().getGame();
+    }
+
+    protected static EffectsLayer effects() {
+        return FXGL.<MainApp>getAppCast().getEffects();
+    }
+
+    /** Mittelpunkt in Weltkoordinaten. */
+    public Point2D getCenter() {
+        return entity.getPosition().add(Game.CELL / 2.0, Game.CELL / 2.0);
+    }
+
+    /** Zelle, in der der Mittelpunkt liegt. */
+    public Point getCell() {
+        Point2D center = getCenter();
+        return new Point((int) (center.getX() / Game.CELL), (int) (center.getY() / Game.CELL));
+    }
+
+    public double distanceTo(Entity other) {
+        return getCenter().distance(other.getCenter());
+    }
+
+    public boolean isActive() {
+        return isActive;
     }
 
     public void setActive(boolean active) {
         isActive = active;
     }
 
-    protected boolean isActive;
-    private String image;
-    private int hp;
-    private final int maxHp;
-    private com.almasb.fxgl.entity.Entity gameEntity;
-    private com.almasb.fxgl.entity.Entity healthBar = null;
-    private double healthBarWidth;
-    private Rectangle rect;
-    private Point position;
-    private Point cords;
-    protected Point dimensions;
-    protected  EntityType entityType;
-
-    public void setPosition(Point position) {
-        this.position = position;
+    public EntityType getEntityType() {
+        return entityType;
     }
 
-    public com.almasb.fxgl.entity.Entity getGameEntity() {
-        return this.gameEntity;
-    }
-
-    public Point getPosition() {
-        return this.position;
-    }
-    public void setEntity(com.almasb.fxgl.entity.Entity entity) {
-        this.gameEntity = entity;
-    }
-
-    public void addEntity(com.almasb.fxgl.entity.Entity entity) {
-        this.setEntity(entity);
-    }
-    public int getMaxHp() {
-        return this.maxHp;
-    }
-
-    public Point getDimensions() {
-        return this.dimensions;
-    }
-
-    public String getImage() {
-        return this.image;
-    }
-
-    public void die() {
-        Game game = FXGL.geto("gameInstance");
-        game.removeEntity(this);
-        FXGL.getGameWorld().removeEntity(this.gameEntity);
-    }
-
-    public void setImage(String image) {
-        this.image = image;
+    /** Ob Türme dieses Ziel gerade treffen können. */
+    public boolean isTargetable() {
+        return isActive;
     }
 
     public int getHp() {
-        return this.hp;
+        return hp;
     }
 
-    public void setHp(int hp) {
-        this.hp = hp;
+    public int getMaxHp() {
+        return maxHp;
     }
 
-    public void takeDamage (int damage) {
-        if (this.hp <= damage)
-            this.die();
-        this.setHp(hp-damage);
-        this.getGameEntity().getComponent(HealthIntComponent.class).damage(damage);
+    public double getHpRatio() {
+        return (double) hp / maxHp;
     }
+
+    public void setHp(int hp, int maxHp) {
+        this.maxHp = Math.max(1, maxHp);
+        this.hp = Math.max(0, Math.min(hp, this.maxHp));
+    }
+
+    public void takeDamage(int damage) {
+        if (!isActive || damage <= 0) return;
+        hp = Math.max(0, hp - damage);
+        onDamaged(damage);
+        if (hp == 0) die();
+    }
+
+    public void heal(int amount) {
+        if (isActive) hp = Math.min(maxHp, hp + amount);
+    }
+
+    public void die() {
+        if (!isActive) return;
+        isActive = false;
+        onDeath();
+        entity.removeFromWorld();
+    }
+
+    /** Farbe für Lebensbalken und Trümmer. */
+    public abstract Color getColor();
+
+    protected void onDamaged(int damage) {
+    }
+
+    protected abstract void onDeath();
 }

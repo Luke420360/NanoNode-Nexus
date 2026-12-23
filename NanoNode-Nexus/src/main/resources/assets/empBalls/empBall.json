@@ -1,5 +1,4 @@
 {
-  "hp": 150,
-  "moveSpeed": 2.2,
+  "moveSpeed": 620,
   "imageName": "empBall.png"
 }

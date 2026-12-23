@@ -1,14 +1,22 @@
 package com.example.nanonodenexus;
 
-public class Base extends Entity{
+/** Unbewegliches Objekt, das fest auf einer Zelle steht. */
+public abstract class Base extends Entity {
 
-    private boolean friendly;
+    private final Point cell;
 
-    public boolean isFriendly() {
-        return friendly;
+    protected Base(Point cell, int maxHp, EntityType type) {
+        super(maxHp, type);
+        this.cell = cell;
     }
 
-    protected Base(Point position, int maxHp, Point dimensions, EntityType en) {
-        super(position, maxHp, dimensions, en);
+    @Override
+    public void onAdded() {
+        entity.setPosition(cell.x() * Game.CELL, cell.y() * Game.CELL);
+    }
+
+    @Override
+    public Point getCell() {
+        return cell;
     }
 }

@@ -1,0 +1,13 @@
+{
+  "name": "Hive",
+  "description": "Boss. Breeds Swarmlings without a break. Mortars and Tesla Coils thin them out.",
+  "hp": 3000,
+  "reward": 700,
+  "moveSpeed": 28,
+  "damage": 80,
+  "armor": 2,
+  "weight": 12,
+  "size": 1.75,
+  "color": "#6eff6e",
+  "imageName": "hive"
+}
